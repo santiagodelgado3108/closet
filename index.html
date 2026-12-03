@@ -505,6 +505,7 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
 .phone .top{padding:calc(8px + env(safe-area-inset-top)) 16px 8px;gap:10px;flex-wrap:nowrap;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
 .phone .pick-grid .meta{display:none}
 .side-more{display:none}
+.tile .lvl{font-size:12.5px;color:var(--muted);margin-top:2px}
 .phone .side-more{display:inline-flex;margin-bottom:10px}
 .phone .side:not(.open) .group.more,.phone .side:not(.open) .data-box{display:none !important}
 .phone .catlist{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px 14px;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
@@ -547,8 +548,10 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
 .phone .controls>.hint,.phone #clear,.phone .viewbar,.phone .controls #gen{display:none}
 .phone .controls .stack{margin-top:4px}
 .phone .stagewrap{width:100%}
-.phone #stage{width:min(100%, calc(var(--bh) * .75));margin:0 auto;transition:width .2s}
-.phone.sheet-open #stage{width:min(100%, calc((var(--bh) - 160px) * .75))}
+.phone #stage{width:min(80%, calc((var(--bh) - 60px) * .75));margin:0 auto;transition:width .2s}
+.phone.sheet-open #stage{width:min(72%, calc((var(--bh) - 170px) * .75))}
+.novia #stage,.novia #stage .piece{touch-action:pan-x pan-y !important;cursor:pointer}
+.novia #stage .rs,.novia .piecebar [data-a=front],.novia .piecebar [data-a=back]{display:none !important}
 .phone.sheet-open .phonebar{display:none !important}
 /* el outfit se puede deslizar con el dedo; solo las prendas se arrastran */
 .phone #stage{touch-action:pan-y}
@@ -710,7 +713,7 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
             <input type="file" id="import" accept=".micloset,application/json,.json" hidden>
           </div>
           <p class="hint">El respaldo es un solo archivo con todas tus prendas, fotos y outfits. Guárdalo en iCloud Drive o en otro lado: cualquier versión futura de Mi Clóset lo puede abrir.</p>
-          <p class="hint">Versión 21</p>
+          <p class="hint">Versión 22</p>
         </div>
       </aside>
       <div>
@@ -3996,7 +3999,14 @@ function drawStage() {
 // arrastrar piezas
 (() => {
   const st = $('#stage'); let drag = null;
+  // en el modo novia las prendas no se mueven (así se puede deslizar la página sin batallar): tocar una prenda abre "Cambiar"
+  if (NOVIA) st.addEventListener('click', e => {
+    const el = e.target.closest('.piece');
+    if (!el) { if (BS.sel !== null) { BS.sel = null; BS.swapping = false; drawStage(); } return; }
+    const i = +el.dataset.i; if (BS.sel !== i) { BS.sel = i; BS.swapping = true; drawStage(); }
+  });
   st.addEventListener('pointerdown', e => {
+    if (NOVIA) return;
     const rs = e.target.closest('.rs');
     if (rs) { // cambiar tamaño desde la esquina, como en cualquier editor
       const el = rs.closest('.piece'); const i = +el.dataset.i; const p = BS.pieces[i]; const r = el.getBoundingClientRect();
@@ -4032,7 +4042,7 @@ function drawStage() {
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
   st.addEventListener('keydown', e => {
     const el = e.target.closest('.piece'); if (!el) return; const i = +el.dataset.i; const p = BS.pieces[i];
-    const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    const mv = !NOVIA && { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (mv) { e.preventDefault(); p.x += mv[0]; p.y += mv[1]; el.style.left = p.x + '%'; el.style.top = p.y + '%'; }
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removePiece(i); }
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); BS.sel = i; drawStage(); }
@@ -4121,6 +4131,18 @@ function openNeverPick(forId) {
   const it = itemById(forId); PK.mode = forId ? 'never' : 'neverA'; PK.forId = forId || null;
   PK.cat = it ? NEVER_DEFAULT[it.cat] : 'bottom'; drawPick(); $('#dlg-pick').showModal();
 }
+// la etiqueta corta que se ve al elegir una prenda: solo casual, formal, casual y formal, solo colegio
+const CASUAL_TAGS = new Set(['casual', 'coffee', 'dia', 'deportivo', 'playa', 'goingout']), FORMAL_TAGS = new Set(['formal']);   // noche y oficina no cuentan: van con las dos
+function levelLabel(it) {
+  if (onlyBasic(it)) return 'Solo colegio';
+  const st = it.styles || []; let c = st.some(x => CASUAL_TAGS.has(x)), f = st.some(x => FORMAL_TAGS.has(x));
+  if (!c && !f) { const x = formality(it); if (x != null) { c = x < 3.6; f = x >= 3; } }
+  const parts = [c && 'casual', f && 'formal', isBasic(it) && 'colegio'].filter(Boolean);
+  if (!parts.length) return '';
+  const txt = parts.length === 1 ? (parts[0] === 'casual' ? 'solo casual' : parts[0]) : parts.slice(0, -1).join(', ') + ' y ' + parts[parts.length - 1];
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
+}
+const pickTileHTML = i => tileHTML(i).replace(/<div class="meta">[\s\S]*?<\/div><\/button>$/, `<div class="lvl">${esc(levelLabel(i))}</div></button>`);
 const neverWith = id => PREFS.never.filter(n => n.a === id || n.b === id).map(n => n.a === id ? n.b : n.a);
 function drawPick() {
   const base = PK.forId && itemById(PK.forId);
@@ -4132,7 +4154,7 @@ function drawPick() {
   $('#pick-cats').onclick = e => { const b = e.target.closest('button'); if (b) { PK.cat = b.dataset.c; drawPick(); } };
   const on = new Set(PK.mode === 'never' ? neverWith(PK.forId) : []);
   const list = ITEMS.filter(i => i.cat === PK.cat && i.id !== PK.forId);
-  $('#pick-grid').innerHTML = list.length ? list.map(i => on.has(i.id) ? tileHTML(i).replace('class="tile"', 'class="tile nv-on"') : tileHTML(i)).join('') : '<p class="hint">No hay prendas de este tipo.</p>';
+  $('#pick-grid').innerHTML = list.length ? list.map(i => on.has(i.id) ? pickTileHTML(i).replace('class="tile"', 'class="tile nv-on"') : pickTileHTML(i)).join('') : '<p class="hint">No hay prendas de este tipo.</p>';
   $('#pick-grid').onclick = async e => {
     const t = e.target.closest('.tile'); if (!t) return; const id = t.dataset.id;
     if (PK.mode === 'place') { placeItem(itemById(id)); $('#dlg-pick').close(); relayout(); return; }
@@ -4288,7 +4310,7 @@ const blobToDataURL = b => new Promise(r => { const fr = new FileReader(); fr.on
    { formato: "mi-closet-respaldo", formatoVersion: 1, appVersion, exportado,
      prendas: [{ id, name, cat, styles[], materials[], clima[], colors[{hex,share}], pattern, created, imagen: "data:image/png;base64,…" }],
      outfits: [{ id, name, occasion, weather, tags[], pieces[{slot,itemId,x,y,w,h,z,locked}], created, updated }] } */
-const APP_VERSION = '21';
+const APP_VERSION = '22';
 const priceVal = sel => { const v = parseFloat(String($(sel).value).replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null; };
 const money = n => '$' + Number(n).toLocaleString('es-MX', { maximumFractionDigits: n % 1 ? 2 : 0 });
 function normalizeItem(i) {
