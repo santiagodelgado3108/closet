@@ -3,7 +3,12 @@
 <head>
 <script>window.NOVIA = true;</script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Clóset">
+<meta name="theme-color" content="#E7E8E3">
 <title>Mi clóset</title>
 <link rel="icon" type="image/png" href="vendor/icono.png">
 <link rel="apple-touch-icon" href="vendor/icono.png">
@@ -486,6 +491,65 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
 .novia #open-add,.novia .tab[data-view=closet],.novia .tab[data-view=outfits],.novia .tab[data-view=stats],
 .novia .hoy-sec,.novia #open-log,.novia #saverow>:not(#share-outfit),.novia .vibe .hint{display:none !important}
 .novia #saverow{display:flex !important;justify-content:flex-start}
+/* ---------- iPhone y iPad ---------- */
+/* en pantallas táctiles, las tarjetas de Hoy se pueden deslizar aunque el dedo caiga sobre la foto */
+.is-phone .stage.static,.is-tablet .stage.static{touch-action:pan-x pan-y}
+.phonebar{display:none}
+/* iPhone (o ventana angosta): pestañas abajo, todo a una mano */
+.phone body{-webkit-text-size-adjust:100%}
+.phone main{padding:14px 16px calc(84px + env(safe-area-inset-bottom))}
+.phone .top{padding:calc(8px + env(safe-area-inset-top)) 16px 8px;gap:10px;flex-wrap:nowrap;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+.phone .pick-grid .meta{display:none}
+.side-more{display:none}
+.phone .side-more{display:inline-flex;margin-bottom:10px}
+.phone .side:not(.open) .group.more,.phone .side:not(.open) .data-box{display:none !important}
+.phone .catlist{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px 14px;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.phone .catlist li{flex:none;white-space:nowrap}
+.phone .closet{grid-template-columns:minmax(0,1fr)}
+.phone .side{min-width:0}
+.phone .brand{font-size:24px}
+.phone .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;order:0;flex-basis:auto;gap:0;overflow:visible;
+  background:rgba(231,232,227,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:2px 4px calc(2px + env(safe-area-inset-bottom))}
+.phone .tab{flex:1;min-height:54px;padding:4px 2px;font-size:13px;line-height:1.15;white-space:normal;text-align:center;border-bottom:0;border-top:2.5px solid transparent}
+.phone .tab[aria-selected="true"]{border-top-color:var(--chalk);border-bottom-color:transparent;font-weight:600}
+.phone .tab .n{display:none}
+.phone #open-add{margin-left:auto;font-size:0;padding:10px 12px;gap:0}
+.phone #open-add svg{width:20px;height:20px}
+.phone input,.phone select,.phone textarea{font-size:16px}   /* sin zoom al escribir */
+.phone .chip{min-height:38px}
+/* Hoy */
+.phone .hoy-head{margin-bottom:8px;gap:6px}
+.phone .hoy-h{font-size:38px}
+.phone .wx,.phone .plans,.phone #occs,.phone #weathers{flex-wrap:nowrap;overflow-x:auto;margin-left:-16px;margin-right:-16px;padding:0 16px 4px;scrollbar-width:none}
+.phone .wx::-webkit-scrollbar,.phone .plans::-webkit-scrollbar,.phone #occs::-webkit-scrollbar,.phone #weathers::-webkit-scrollbar{display:none}
+.phone .wx>*,.phone #occs>*,.phone #weathers>*{flex:none;white-space:nowrap}
+.phone #hoy-desc,.phone #occ-desc{font-size:13px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.phone .vibe{margin-top:8px}
+.phone .hoy-cards{margin-top:12px;gap:12px}
+.phone .hopt{flex:0 0 82%}
+.phone .opt-acts{gap:8px}
+.phone .opt-acts>*{min-height:48px;font-size:15px}
+.phone .opt-acts .wear{flex:1;margin-left:0}
+.phone .hopt .why{font-size:13px;min-height:0}
+.phone .hoy-more{margin-top:14px}
+.phone .hoy-more .btn{flex:1;min-height:48px}
+/* Armar outfit: el outfit primero, botones grandes abajo */
+.phone .builder{gap:12px;grid-template-columns:minmax(0,1fr)}
+.phone .controls,.phone .outside,.phone .stagewrap{min-width:0}
+.phone .controls .group{margin-bottom:10px}
+.phone .controls .sec{font-size:15px;margin:0 0 6px}
+.phone .controls>.hint,.phone #clear,.phone .viewbar,.phone .controls #gen{display:none}
+.phone .controls .stack{margin-top:4px}
+.phone .stagewrap{width:100%}
+.phone .outside .note{font-size:14px}
+.phone #view-builder:not([hidden])~.phonebar,.phone .phonebar.on{display:flex}
+.phonebar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:60;gap:8px;padding:8px 16px;
+  background:linear-gradient(rgba(231,232,227,0),rgba(231,232,227,.96) 30%)}
+.phonebar .btn{flex:1;min-height:50px;font-size:16px;justify-content:center}
+.phone #view-builder{padding-bottom:70px}
+.phone.novia #saverow{display:none !important}
+/* ventanas sobre el iPhone: a lo ancho */
+.phone dialog{width:100vw;max-width:100vw;max-height:92vh;margin:auto 0 0;border-radius:16px 16px 0 0}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
 </head>
@@ -588,11 +652,12 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
         <div class="group">
           <ul class="catlist" id="catlist"></ul>
         </div>
-        <div class="group">
+        <button class="ibtn side-more" id="side-more" aria-expanded="false">Más filtros y respaldo</button>
+        <div class="group more">
           <h2 class="sec">Ocasión</h2>
           <div class="chips" id="stylefilter"></div>
         </div>
-        <div class="group" id="matgroup" hidden>
+        <div class="group more" id="matgroup" hidden>
           <h2 class="sec">Material</h2>
           <div class="chips" id="matfilter"></div>
         </div>
@@ -610,7 +675,7 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
             <input type="file" id="import" accept=".micloset,application/json,.json" hidden>
           </div>
           <p class="hint">El respaldo es un solo archivo con todas tus prendas, fotos y outfits. Guárdalo en iCloud Drive o en otro lado: cualquier versión futura de Mi Clóset lo puede abrir.</p>
-          <p class="hint">Versión 19</p>
+          <p class="hint">Versión 20</p>
         </div>
       </aside>
       <div>
@@ -693,6 +758,8 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
       </aside>
     </div>
   </section>
+
+  <div class="phonebar" id="phonebar"><button class="btn ghost" id="pb-gen">Armar otro</button><button class="btn primary" id="pb-main">Guardar</button></div>
 
   <!-- ===== MIS OUTFITS ===== -->
   <section class="view" id="view-outfits" hidden>
@@ -1340,6 +1407,17 @@ self.onmessage = e => {
    ========================================================= */
 const NOVIA = !!window.NOVIA;   // la copia de solo lectura que ve tu novia
 if (NOVIA) document.documentElement.classList.add('novia');
+// ¿iPhone, iPad o Mac? Cambia la vista: en iPhone, pestañas abajo y todo a una mano
+const DEVICE = (() => {
+  const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+  if (/iPhone|iPod/.test(ua) || (/Android/.test(ua) && /Mobile/.test(ua))) return 'phone';
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch) || /Android/.test(ua)) return 'tablet';
+  return 'desktop';
+})();
+document.documentElement.classList.add('is-' + DEVICE);
+const TOUCH = DEVICE !== 'desktop';
+function phoneLayout() { document.documentElement.classList.toggle('phone', DEVICE === 'phone' || innerWidth < 560); }
+phoneLayout(); addEventListener('resize', phoneLayout);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2199,6 +2277,7 @@ async function moveSet(toBasic) { // 'main' | 'basicos' | 'ambos' | 'todo'
   toast(toBasic === 'main' ? `${n} ${pl} regresaron a tu ropa normal` : `${n} ${pl} marcadas como ${SET_SHORT[toBasic].toLowerCase()}`);
 }
 $('#to-set').onchange = e => { if (e.target.value) moveSet(e.target.value); };
+$('#side-more').onclick = e => { const o = $('.side').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); e.currentTarget.textContent = o ? 'Menos filtros' : 'Más filtros y respaldo'; };
 $('#del-many').onclick = () => { const ids = [...CF.chosen]; CF.selecting = false; deleteItems(ids); };
 
 /* ---- formulario de etiquetas (compartido) ---- */
@@ -3944,7 +4023,8 @@ function drawPieceBar() {
   const p = BS.pieces[BS.sel]; const it = p && itemById(p.itemId);
   if (!it) {
     alts.hidden = true; bar.hidden = !BS.pieces.some(q => itemById(q.itemId));
-    bar.innerHTML = '<span class="who muted">Toca una prenda para moverla, cambiarla o cambiarle el tamaño (con la bolita de la esquina, la rueda del mouse o los botones).</span>';
+    bar.innerHTML = TOUCH ? '<span class="who muted">Toca una prenda para cambiarla por otra, hacerla más grande o más chica, o quitarla. Arrástrala para moverla.</span>'
+      : '<span class="who muted">Toca una prenda para moverla, cambiarla o cambiarle el tamaño (con la bolita de la esquina, la rueda del mouse o los botones).</span>';
     bar.onclick = null; return;
   }
   bar.hidden = false;
@@ -4043,6 +4123,9 @@ $('#i-never').addEventListener('click', async e => {
 $('#oname').addEventListener('input', () => { clearTimeout(drawStage.t); drawStage.t = setTimeout(drawStage, 150); });
 
 $('#save-outfit').onclick = () => saveOutfit(false);
+// barra de abajo en iPhone (Armar outfit)
+$('#pb-gen').onclick = () => $('#gen').click();
+$('#pb-main').onclick = () => { if (NOVIA) $('#share-outfit').click(); else if (!BS.pieces.length) $('#gen').click(); else saveOutfit(false); };
 $('#save-new').onclick = () => saveOutfit(true);
 async function saveOutfit(asNew) {
   if (BS.saving) return;
@@ -4164,7 +4247,7 @@ const blobToDataURL = b => new Promise(r => { const fr = new FileReader(); fr.on
    { formato: "mi-closet-respaldo", formatoVersion: 1, appVersion, exportado,
      prendas: [{ id, name, cat, styles[], materials[], clima[], colors[{hex,share}], pattern, created, imagen: "data:image/png;base64,…" }],
      outfits: [{ id, name, occasion, weather, tags[], pieces[{slot,itemId,x,y,w,h,z,locked}], created, updated }] } */
-const APP_VERSION = '19';
+const APP_VERSION = '20';
 const priceVal = sel => { const v = parseFloat(String($(sel).value).replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null; };
 const money = n => '$' + Number(n).toLocaleString('es-MX', { maximumFractionDigits: n % 1 ? 2 : 0 });
 function normalizeItem(i) {
@@ -4908,6 +4991,8 @@ function setupNoviaUI() {
   $('.hoy-h').textContent = who ? `¿Qué se pone ${who}?` : '¿Qué se pone hoy?';
   $('#share-outfit').textContent = 'Mandárselo';
   $('#saverow').hidden = false;
+  $('#pb-main').textContent = 'Mandárselo';
+  document.querySelector('meta[name=apple-mobile-web-app-title]')?.setAttribute('content', who ? `Clóset ${who}` : 'Clóset');
 }
 
 // --- en tu Mac: sincronización automática
