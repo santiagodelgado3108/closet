@@ -588,6 +588,44 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
 .phone.novia #saverow{display:none !important}
 /* ventanas sobre el iPhone: a lo ancho */
 .phone dialog{width:100vw;max-width:100vw;max-height:92vh;margin:auto 0 0;border-radius:16px 16px 0 0}
+/* ---------- viaje ---------- */
+.viaje{max-width:1180px;margin:0 auto}
+.tv-form{max-width:560px;margin-top:14px}
+.tv-city{display:flex;gap:8px}
+.tv-city .input{flex:1}
+.tv-when{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px}
+.tv-when .input{max-width:190px}
+.tv-stepper{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:4px}
+.tv-stepper button{width:38px;height:38px;border-radius:9px;border:0;background:var(--bg);font-size:20px;line-height:1}
+.tv-stepper b{min-width:2.2em;text-align:center;font-size:17px}
+.tv-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tvrow{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.tvtop{display:flex;align-items:center;gap:8px}
+.tvday{width:auto;padding:6px 8px;font-weight:600}
+.tvmeta{flex:1;font-size:13px;color:var(--muted);min-width:0}
+.tvrow .xbtn{width:30px;height:30px;flex:none}
+.tv-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tv-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
+.tv-sum .hint{margin:0;flex-basis:100%}
+.tv-sum h3{margin:0}
+.tv-pack{display:flex;flex-direction:column;gap:6px;margin:12px 0 22px}
+.tvp .hint{margin:4px 0}
+.tvp-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tvp-row .it{flex:0 0 84px;font-size:11.5px;color:var(--muted);line-height:1.25}
+.tvp-row .it div{height:84px;background:var(--stage1);border:1px solid var(--line);border-radius:8px;padding:5px;display:flex;align-items:center;justify-content:center;margin-bottom:3px}
+.tvp-row .it img{max-height:100%;object-fit:contain}
+.tv-outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.tv-o{display:flex;flex-direction:column;gap:6px}
+.tv-o h4{margin:4px 0 0;font-size:15px}
+.tv-o .hint{margin:0}
+.tv-o .stage{cursor:pointer}
+.phone:not(.novia) .tab[data-view=viaje]{display:none}
+.phone .tv-when{gap:12px}
+.phone .tv-rows{grid-template-columns:1fr}
+.phone .tv-actions .btn{flex:1;min-height:48px}
+.phone .tv-outs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:0 16px 6px}
+.phone .tv-o{flex:0 0 72%;scroll-snap-align:center}
+.phone .tv-o .opt-acts>*{min-height:44px}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
 </head>
@@ -599,6 +637,7 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
     <button class="tab" role="tab" data-view="hoy" aria-selected="false">Hoy</button>
     <button class="tab" role="tab" data-view="closet" aria-selected="false">Prendas <span class="n" id="n-items"></span></button>
     <button class="tab" role="tab" data-view="builder" aria-selected="false">Armar outfit</button>
+    <button class="tab" role="tab" data-view="viaje" aria-selected="false">Viaje</button>
     <button class="tab" role="tab" data-view="outfits" aria-selected="false">Mis outfits <span class="n" id="n-outfits"></span></button>
     <button class="tab" role="tab" data-view="stats" aria-selected="false">Estadísticas</button>
   </nav>
@@ -680,6 +719,31 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
     </div>
   </section>
 
+  <!-- ===== VIAJE ===== -->
+  <section class="view" id="view-viaje" hidden>
+    <div class="viaje">
+      <h2 class="hoy-h">Viaje</h2>
+      <div class="tv-form">
+        <label class="field" for="tv-city">¿A dónde?</label>
+        <div class="tv-city"><input class="input" id="tv-city" placeholder="Ej. Nueva York" autocomplete="off"><button class="btn ghost" id="tv-city-ok">Buscar</button></div>
+        <p class="hint" id="tv-city-msg"></p>
+        <div class="tv-when">
+          <div><label class="field" for="tv-start">¿Cuándo empieza?</label><input class="input" type="date" id="tv-start"></div>
+          <div><label class="field">Días</label><div class="tv-stepper" id="tv-stepper"><button type="button" data-d="-1" aria-label="Un día menos">−</button><b id="tv-days">3</b><button type="button" data-d="1" aria-label="Un día más">+</button></div></div>
+        </div>
+        <label class="checkrow"><input type="checkbox" id="tv-reuse" checked> Repetir zapatos, pantalones y chamarras para llevar menos</label>
+      </div>
+      <h3 class="hoy-h3" style="margin-top:22px">Los outfits</h3>
+      <p class="hint" style="margin:0 0 10px">Elige el plan de cada outfit. Si un día hay dos planes (por ejemplo, de día y antro), agrega otro.</p>
+      <div class="tv-rows" id="tv-rows"></div>
+      <div class="tv-actions">
+        <button class="btn ghost" id="tv-addrow">Agregar otro outfit</button>
+        <button class="btn primary big" id="tv-go">Armar outfits</button>
+      </div>
+      <div id="tv-out"></div>
+    </div>
+  </section>
+
   <!-- ===== PRENDAS ===== -->
   <section class="view" id="view-closet" hidden>
     <div class="closet">
@@ -713,7 +777,7 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
             <input type="file" id="import" accept=".micloset,application/json,.json" hidden>
           </div>
           <p class="hint">El respaldo es un solo archivo con todas tus prendas, fotos y outfits. Guárdalo en iCloud Drive o en otro lado: cualquier versión futura de Mi Clóset lo puede abrir.</p>
-          <p class="hint">Versión 22</p>
+          <p class="hint">Versión 23</p>
         </div>
       </aside>
       <div>
@@ -1052,30 +1116,6 @@ dialog.narrow{width:min(680px,calc(100vw - 32px))}
     <button class="xbtn" data-close aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   </div>
   <div class="dlg-b" id="learn-body"></div>
-</dialog>
-
-<!-- ===== DIALOG: MALETA ===== -->
-<dialog id="dlg-trip" aria-labelledby="trip-h">
-  <div class="dlg-h">
-    <h2 id="trip-h">Maleta para un viaje</h2>
-    <button class="xbtn" data-close aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-  </div>
-  <div class="dlg-b">
-    <div class="trip-form">
-      <div>
-        <label class="field" for="trip-days">¿Cuántos días?</label>
-        <input class="input" id="trip-days" type="number" min="1" max="21" value="3" style="max-width:120px">
-        <label class="field">Clima allá</label>
-        <div class="chips" id="trip-wx"></div>
-      </div>
-      <div>
-        <label class="field">¿Qué planes vas a tener? (un outfit por plan)</label>
-        <div class="trip-plans" id="trip-plans"></div>
-      </div>
-    </div>
-    <div class="saverow"><button class="btn primary big" id="trip-go">Armar maleta</button></div>
-    <div id="trip-out"></div>
-  </div>
 </dialog>
 
 <!-- ===== DIALOG: RECREAR UN LOOK ===== -->
@@ -2156,6 +2196,7 @@ function go(view) {
   if (view === 'closet') renderCloset();
   if (view === 'hoy') renderHoy();
   if (view === 'stats') renderStats();
+  if (view === 'viaje') renderViaje();
   if (view === 'builder') renderBuilder();
   if (view === 'outfits') renderOutfits();
 }
@@ -4310,7 +4351,7 @@ const blobToDataURL = b => new Promise(r => { const fr = new FileReader(); fr.on
    { formato: "mi-closet-respaldo", formatoVersion: 1, appVersion, exportado,
      prendas: [{ id, name, cat, styles[], materials[], clima[], colors[{hex,share}], pattern, created, imagen: "data:image/png;base64,…" }],
      outfits: [{ id, name, occasion, weather, tags[], pieces[{slot,itemId,x,y,w,h,z,locked}], created, updated }] } */
-const APP_VERSION = '22';
+const APP_VERSION = '23';
 const priceVal = sel => { const v = parseFloat(String($(sel).value).replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null; };
 const money = n => '$' + Number(n).toLocaleString('es-MX', { maximumFractionDigits: n % 1 ? 2 : 0 });
 function normalizeItem(i) {
@@ -4666,51 +4707,6 @@ $('#learn-body').addEventListener('click', async e => {
     PREFS = { ...PREFS, fb: [], never: [], notFor: [], worn: [] }; await safe(savePrefs); renderLearn(); drawFormulas();
   }
 });
-
-/* ---- maleta ---- */
-const TRIP = { days: 3, wx: 'any', plans: {} };
-function drawTrip() {
-  chipGroup($('#trip-wx'), WEATHERS, [TRIP.wx], false);
-  const list = OCCASIONS.filter(o => o.id !== 'deporte' || ITEMS.some(i => i.cat === 'bottom' && typeOf(i) === 'joggers'));
-  $('#trip-plans').innerHTML = list.map(o => { const n = TRIP.plans[o.id] || 0; return `<div class="tp${n ? ' on' : ''}" data-o="${o.id}"><span>${esc(o.name)}</span><button data-d="-1" aria-label="Menos">−</button><b>${n}</b><button data-d="1" aria-label="Más">+</button></div>`; }).join('');
-}
-$('#trip-wx').addEventListener('click', e => { const b = e.target.closest('button'); if (b) TRIP.wx = b.dataset.v; });
-$('#trip-plans').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; const id = b.closest('.tp').dataset.o; TRIP.plans[id] = Math.max(0, (TRIP.plans[id] || 0) + +b.dataset.d); drawTrip(); });
-$('#trip-days').addEventListener('change', e => { const d = Math.max(1, Math.min(21, +e.target.value || 1)); if (d === TRIP.days) return; const tot = Object.values(TRIP.plans).reduce((a, b) => a + b, 0); if (tot === TRIP.days) TRIP.plans = { casual: d }; TRIP.days = d; drawTrip(); });
-$('#open-trip').onclick = () => {
-  if (!Object.values(TRIP.plans).some(Boolean)) TRIP.plans = { casual: TRIP.days };
-  TRIP.wx = hoyClima(); $('#trip-days').value = TRIP.days; $('#trip-out').innerHTML = ''; drawTrip(); $('#dlg-trip').showModal();
-};
-function planTrip(plans, W) {
-  let packed = new Set(); let outs = [];
-  for (let pass = 0; pass < 2; pass++) {
-    outs = []; const used = new Map();
-    for (const id of plans) {
-      const o = occById(id); const bonus = new Map();
-      for (const it of ITEMS) {
-        if (!packed.has(it.id) && !used.has(it.id)) continue;
-        const n = used.get(it.id) || 0;
-        bonus.set(it.id, it.cat === 'top' ? (n === 0 ? .9 : n < 2 ? -.4 : -1.5) : it.cat === 'mid' ? 1.2 - n * .3 : 1.6);
-      }
-      const r = searchOutfit(o, W, { bonus, avoid: outs.filter(x => x.occ === id).slice(-1).map(x => x.p), calm: true });
-      if (!r) continue;
-      outs.push({ occ: id, p: r.p, res: r.res });
-      for (const it of Object.values(r.p)) if (it) used.set(it.id, (used.get(it.id) || 0) + 1);
-    }
-    packed = new Set(outs.flatMap(x => Object.values(x.p).filter(Boolean).map(i => i.id)));
-  }
-  return { outs, packed: [...packed].map(itemById).filter(Boolean) };
-}
-$('#trip-go').onclick = () => {
-  const plans = Object.entries(TRIP.plans).flatMap(([id, n]) => Array(n).fill(id));
-  if (!plans.length) { toast('Agrega al menos un plan'); return; }
-  const { outs, packed } = planTrip(plans, TRIP.wx);
-  if (!outs.length) { $('#trip-out').innerHTML = '<p class="hint">No pude armar outfits con ese clima. Prueba con otro.</p>'; return; }
-  const byCat = CATS.map(c => ({ c, its: packed.filter(i => i.cat === c.id) })).filter(x => x.its.length);
-  $('#trip-out').innerHTML = `<h3 class="hoy-h3" style="margin-top:26px">Lleva ${packed.length} prendas para ${outs.length} outfit${outs.length === 1 ? '' : 's'}</h3>` +
-    byCat.map(({ c, its }) => `<p class="hint" style="margin:10px 0 0">${esc(c.name)}</p><div class="pack">${its.map(it => `<div class="it"><div><img src="${imgUrl(it)}" alt=""></div>${esc(it.name)}</div>`).join('')}</div>`).join('') +
-    `<h3 class="hoy-h3">Los outfits</h3><div class="trip-outs">${outs.map((x, i) => `<div><div class="stage static">${stageHTML(piecesFrom(x.p), '', 'mood')}</div><h4>${i + 1}. ${esc(occById(x.occ).name)}</h4></div>`).join('')}</div>`;
-};
 
 /* ---- recrear un look ---- */
 const EMB = new Map();
@@ -5169,6 +5165,192 @@ $('#novia-body').addEventListener('click', async e => {
   }
 });
 $('#open-novia').onclick = () => { $('#novia-body').innerHTML = '<p class="hint">Revisando…</p>'; $('#dlg-novia').showModal(); renderNovia(); };
+
+/* =========================================================
+   VIAJE — outfits para cada día con el clima de la ciudad, repitiendo zapatos, pantalones y chamarra
+   ========================================================= */
+const TV_KEY = 'mc-trip';
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return isoDay(new Date(y, m - 1, d + n)); };
+const dayLabel = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }); };
+let TV = { city: null, start: addDays(isoDay(new Date()), 1), days: 3, reuse: true, rows: [], wx: {}, wxSrc: '', result: null };
+try { const s = JSON.parse(localStorage.getItem(TV_KEY) || 'null'); if (s && s.rows) TV = { ...TV, ...s }; } catch { }
+const saveTV = () => { try { localStorage.setItem(TV_KEY, JSON.stringify(TV)); } catch { } };
+function syncRows() {
+  TV.rows = TV.rows.filter(r => r.day < TV.days);
+  for (let d = 0; d < TV.days; d++) if (!TV.rows.some(r => r.day === d)) TV.rows.push({ day: d, occ: 'casual' });
+  TV.rows.sort((a, b) => a.day - b.day);
+}
+// el clima de un outfit: el máximo del día, o más fresco si el plan es de noche
+function rowWeather(r) {
+  const w = TV.wx[addDays(TV.start, r.day)]; if (!w) return null;
+  const o = occById(r.occ), night = (o.hour ?? 14) >= 19;
+  const t = night ? w.min * .6 + w.max * .4 : w.max * .85 + w.min * .15;
+  return { t: Math.round(t), clima: climaFromTemp(t), rain: w.rain || 0 };
+}
+async function loadTripWeather() {
+  TV.wx = {}; TV.wxSrc = '';
+  if (!TV.city) return;
+  const end = addDays(TV.start, TV.days - 1), today = isoDay(new Date());
+  const inForecast = end <= addDays(today, 15) && TV.start >= addDays(today, -60);
+  try {
+    let url, shift = 0;
+    if (inForecast) url = `https://api.open-meteo.com/v1/forecast?latitude=${TV.city.lat}&longitude=${TV.city.lon}&daily=apparent_temperature_max,apparent_temperature_min,precipitation_probability_max&timezone=auto&start_date=${TV.start}&end_date=${end}`;
+    else { // muy adelante: el clima de esas mismas fechas el año pasado
+      shift = -1; const ly = iso => { const [y, m, d] = iso.split('-').map(Number); return isoDay(new Date(y - 1, m - 1, d)); };
+      url = `https://archive-api.open-meteo.com/v1/archive?latitude=${TV.city.lat}&longitude=${TV.city.lon}&daily=apparent_temperature_max,apparent_temperature_min&timezone=auto&start_date=${ly(TV.start)}&end_date=${ly(end)}`;
+    }
+    const j = await (await fetch(url)).json(); const d = j.daily; if (!d || !d.time) throw new Error('sin datos');
+    d.time.forEach((t, i) => {
+      const [y, m, dd] = t.split('-').map(Number); const key = isoDay(new Date(y - shift, m - 1, dd));
+      TV.wx[key] = { max: d.apparent_temperature_max[i], min: d.apparent_temperature_min[i], rain: d.precipitation_probability_max?.[i] ?? 0 };
+    });
+    TV.wxSrc = inForecast ? 'pronóstico' : 'clima típico de esas fechas';
+  } catch (e) { console.warn('clima del viaje', e); TV.wxSrc = 'sin clima (¿hay internet?)'; }
+}
+function drawViajeForm() {
+  syncRows();
+  $('#tv-city').value = TV.city ? TV.city.name : ($('#tv-city').value || '');
+  $('#tv-city-msg').textContent = TV.city ? `${TV.city.label || TV.city.name}${TV.wxSrc ? `, ${TV.wxSrc}` : ''}` : 'Escribe la ciudad y toca Buscar para usar su clima.';
+  $('#tv-start').value = TV.start; $('#tv-days').textContent = TV.days; $('#tv-reuse').checked = TV.reuse;
+  const plans = OCCASIONS.filter(o => !o.set || ITEMS.some(i => i.set === o.set));
+  $('#tv-rows').innerHTML = TV.rows.map((r, i) => {
+    const w = rowWeather(r);
+    const days = Array.from({ length: TV.days }, (_, d) => `<option value="${d}"${d === r.day ? ' selected' : ''}>Día ${d + 1}</option>`).join('');
+    return `<div class="tvrow" data-i="${i}">
+      <div class="tvtop"><select class="input tvday" aria-label="Día">${days}</select>
+        <span class="tvmeta">${esc(dayLabel(addDays(TV.start, r.day)))}${w ? `, ${w.t}° ${CLIMAS.find(c => c.id === w.clima).name.toLowerCase()}${w.rain >= 50 ? ', puede llover' : ''}` : ''}</span>
+        ${TV.rows.length > 1 ? `<button class="xbtn" data-del aria-label="Quitar este outfit"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg></button>` : ''}</div>
+      <select class="input tvplan" aria-label="Plan">${plans.map(o => `<option value="${o.id}"${o.id === r.occ ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select>
+    </div>`;
+  }).join('');
+}
+// arma todos los outfits; con "repetir", premia lo que ya va en la maleta y castiga agregar más zapatos, pantalones o chamarras
+const REUSE_CATS = ['shoes', 'bottom', 'outer'];
+function tripBonus(usedMap, reuse, nOut) {
+  const per = {}; for (const id of usedMap.keys()) { const c = itemById(id)?.cat; if (c) per[c] = (per[c] || 0) + 1; }
+  const bonus = new Map();
+  for (const it of ITEMS) {
+    const n = usedMap.get(it.id) || 0; let b = 0;
+    if (it.cat === 'top') b = n === 0 ? 0 : (nOut > 6 && n < 2 ? -.3 : -1.6);
+    else if (it.cat === 'mid') b = n ? 1.1 : 0;
+    else if (REUSE_CATS.includes(it.cat)) {
+      // una maleta razonable: ~2 pares de zapatos, 1 pantalón por cada 2-3 outfits, 1-2 chamarras
+      const target = it.cat === 'shoes' ? (nOut > 7 ? 3 : 2) : it.cat === 'bottom' ? Math.max(1, Math.ceil(nOut / 2.5)) : (nOut > 5 ? 2 : 1);
+      const have = per[it.cat] || 0;
+      b = !reuse ? (n ? .4 : 0) : n ? Math.max(.4, 1.3 - .25 * Math.max(0, n - 2)) : (have >= target ? -1.2 * (have - target + 1) : 0);
+    }
+    else b = n ? 1.2 : 0;
+    if (b) bonus.set(it.id, b);
+  }
+  return bonus;
+}
+function planTripRows(rows, reuse) {
+  let outs = [];
+  for (let pass = 0; pass < 2; pass++) { // segunda vuelta: ya sabe qué va en la maleta y la junta más
+    const prev = outs; outs = []; const used = new Map();
+    if (pass) for (const x of prev) for (const it of Object.values(x.p)) if (it && REUSE_CATS.includes(it.cat)) used.set(it.id, 0.5);
+    for (const r of rows) {
+      const W = rowWeather(r)?.clima || 'any';
+      const res = searchOutfit(occById(r.occ), W, { bonus: tripBonus(used, reuse, rows.length), vibe: vibeOf(r.occ), calm: true });
+      if (!res) { outs.push({ day: r.day, occ: r.occ, W, p: null }); continue; }
+      outs.push({ day: r.day, occ: r.occ, W, p: res.p });
+      for (const it of Object.values(res.p)) if (it) used.set(it.id, (used.get(it.id) || 0) + 1);
+    }
+  }
+  return outs.map(x => ({ day: x.day, occ: x.occ, W: x.W, ids: x.p ? Object.entries(x.p).filter(([, it]) => it).map(([slot, it]) => [slot, it.id]) : null }));
+}
+const tvMap = x => Object.fromEntries((x.ids || []).map(([slot, id]) => [slot, itemById(id)]).filter(([, it]) => it));
+function drawViajeOut() {
+  const el = $('#tv-out'); const res = TV.result;
+  if (!res) { el.innerHTML = ''; return; }
+  const ok = res.filter(x => x.ids);
+  const packed = [...new Set(ok.flatMap(x => x.ids.map(([, id]) => id)))].map(itemById).filter(Boolean);
+  const count = c => packed.filter(i => i.cat === c).length;
+  const byCat = CATS.map(c => ({ c, its: packed.filter(i => i.cat === c.id) })).filter(x => x.its.length);
+  const sendLbl = NOVIA ? 'Mandárselo' : 'Compartir';
+  el.innerHTML = `<div class="tv-sum"><h3 class="hoy-h3">Lleva ${packed.length} prendas para ${ok.length} outfit${ok.length === 1 ? '' : 's'}</h3>
+      <p class="hint">${[['shoes', 'par de zapatos', 'pares de zapatos'], ['bottom', 'pantalón', 'pantalones'], ['outer', 'chamarra', 'chamarras']].map(([c, a, b]) => { const n = count(c); return n ? `${n} ${n === 1 ? a : b}` : ''; }).filter(Boolean).join(', ')} para todo el viaje.</p>
+      <button class="btn primary" id="tv-sendall">${NOVIA ? 'Mandárselos todos' : 'Compartir todos'}</button></div>
+    <div class="tv-outs">${res.map((x, i) => {
+      const r = { day: x.day, occ: x.occ }; const w = rowWeather(r);
+      const head = `<h4>Día ${x.day + 1}: ${esc(occById(x.occ).name)}</h4><p class="hint">${esc(dayLabel(addDays(TV.start, x.day)))}${w ? `, ${w.t}°` : ''}</p>`;
+      if (!x.ids) return `<div class="tv-o">${head}<p class="hint">No encontré un outfit para este plan con ese clima.</p></div>`;
+      return `<div class="tv-o" data-i="${i}"><div class="stage static" data-a="edit">${stageHTML(piecesFrom(tvMap(x)), '', 'mood')}</div>${head}
+        <div class="opt-acts"><button class="ibtn" data-a="again">Otro</button><button class="ibtn" data-a="edit">Cambiar</button><button class="btn primary wear" data-a="send">${sendLbl}</button></div></div>`;
+    }).join('')}</div>
+    <h3 class="hoy-h3" style="margin-top:22px">Qué meter en la maleta</h3>
+<div class="tv-pack">${byCat.map(({ c, its }) => `<div class="tvp"><p class="hint">${esc(c.name)}</p><div class="tvp-row">${its.map(it => `<div class="it"><div><img src="${imgUrl(it)}" alt=""></div><span>${esc(it.name)}</span></div>`).join('')}</div></div>`).join('')}</div>`;
+}
+async function renderViaje() { drawViajeForm(); drawViajeOut(); }
+// --- eventos del formulario
+async function setTripCity() {
+  const q = $('#tv-city').value.trim(); if (!q) return;
+  $('#tv-city-msg').textContent = 'Buscando…';
+  try {
+    const j = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=es`)).json();
+    const r = j.results && j.results[0]; if (!r) { $('#tv-city-msg').textContent = 'No encontré esa ciudad. Prueba con otro nombre.'; return; }
+    TV.city = { name: r.name, label: [r.name, r.country].filter(Boolean).join(', '), lat: +r.latitude.toFixed(3), lon: +r.longitude.toFixed(3) };
+    await loadTripWeather(); saveTV(); drawViajeForm();
+  } catch { $('#tv-city-msg').textContent = 'No pude buscar la ciudad. Revisa tu internet; puedes armar los outfits sin clima.'; }
+}
+$('#tv-city-ok').onclick = setTripCity;
+$('#tv-city').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); setTripCity(); } });
+$('#tv-start').addEventListener('change', async e => { if (!e.target.value) return; TV.start = e.target.value; await loadTripWeather(); saveTV(); drawViajeForm(); });
+$('#tv-stepper').addEventListener('click', async e => {
+  const b = e.target.closest('[data-d]'); if (!b) return;
+  TV.days = Math.max(1, Math.min(21, TV.days + +b.dataset.d)); syncRows(); await loadTripWeather(); saveTV(); drawViajeForm();
+});
+$('#tv-reuse').onchange = e => { TV.reuse = e.target.checked; saveTV(); };
+$('#tv-rows').addEventListener('change', e => {
+  const row = e.target.closest('.tvrow'); if (!row) return; const r = TV.rows[+row.dataset.i];
+  if (e.target.matches('.tvplan')) r.occ = e.target.value;
+  if (e.target.matches('.tvday')) { r.day = +e.target.value; syncRows(); }
+  saveTV(); drawViajeForm();
+});
+$('#tv-rows').addEventListener('click', e => {
+  if (!e.target.closest('[data-del]')) return; const i = +e.target.closest('.tvrow').dataset.i;
+  TV.rows.splice(i, 1); syncRows(); saveTV(); drawViajeForm();
+});
+$('#tv-addrow').onclick = () => { const last = TV.rows[TV.rows.length - 1]; TV.rows.push({ day: last ? last.day : 0, occ: 'fiesta' }); TV.rows.sort((a, b) => a.day - b.day); saveTV(); drawViajeForm(); };
+$('#tv-go').onclick = async () => {
+  if (!ITEMS.length) { toast('No hay prendas todavía'); return; }
+  if (TV.city && !Object.keys(TV.wx).length) await loadTripWeather();
+  TV.result = planTripRows(TV.rows, TV.reuse); saveTV(); drawViajeOut();
+  $('#tv-out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+// --- cada outfit: otro, cambiar, mandar
+$('#tv-out').addEventListener('click', async e => {
+  if (e.target.id === 'tv-sendall') { await sendAllTrip(); return; }
+  const b = e.target.closest('[data-a]'); if (!b) return; const card = b.closest('.tv-o'); if (!card) return;
+  const i = +card.dataset.i, x = TV.result[i]; const a = b.dataset.a;
+  if (a === 'again') {
+    const used = new Map(); TV.result.forEach((y, j) => { if (j !== i && y.ids) for (const [, id] of y.ids) used.set(id, (used.get(id) || 0) + 1); });
+    const cur = tvMap(x);
+    const res = searchOutfit(occById(x.occ), x.W, { bonus: tripBonus(used, TV.reuse, TV.result.length), vibe: vibeOf(x.occ), avoid: [cur] });
+    if (res) { x.ids = Object.entries(res.p).filter(([, it]) => it).map(([slot, it]) => [slot, it.id]); saveTV(); drawViajeOut(); }
+  }
+  if (a === 'edit') {
+    BS.pieces = piecesFrom(tvMap(x)).map(p => ({ ...p, moved: false })); BS.editingId = null; $('#oname').value = `Día ${x.day + 1}: ${occById(x.occ).name}`;
+    BS.occ = x.occ; BS.weather = x.W; BS.note = outfitNote(scoreOutfit(tvMap(x), occById(x.occ), x.W)); BS.tips = ''; BS.sel = null;
+    chipGroup($('#occs'), OCCASIONS, [BS.occ], false); drawOccDesc(); chipGroup($('#weathers'), WEATHERS, [BS.weather], false);
+    go('builder'); relayout();
+  }
+  if (a === 'send') shareOutfit({ name: `Día ${x.day + 1}: ${occById(x.occ).name}`, occasion: x.occ, pieces: piecesFrom(tvMap(x)), view: 'mood' });
+});
+// todos los outfits de una vez (en iPhone se pueden mandar varias fotos juntas por WhatsApp)
+async function sendAllTrip() {
+  const ok = TV.result.filter(x => x.ids); if (!ok.length) return;
+  toast('Preparando las imágenes…');
+  const files = [];
+  for (const x of ok) {
+    const blob = await outfitBlob({ name: `Día ${x.day + 1}: ${occById(x.occ).name}`, occasion: x.occ, pieces: piecesFrom(tvMap(x)), view: 'mood' }, 'image/jpeg');
+    files.push(new File([blob], `dia-${x.day + 1}-${slugName(occById(x.occ).name)}.jpg`, { type: 'image/jpeg' }));
+  }
+  if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files, title: TV.city ? `Viaje a ${TV.city.name}` : 'Viaje' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise(r => setTimeout(r, 300)); }
+}
+$('#open-trip').onclick = () => go('viaje');
 
 /* =========================================================
    INICIO
